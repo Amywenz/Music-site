@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="音乐合集 - 探索各个音乐领域的精选作品">
+    <title>音乐合集 - 音乐发现</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231db954'/%3E%3Cpath d='M21 7v12.2a3.4 3.4 0 1 1-2-3.1V11l-7 1.6v7.6a3.4 3.4 0 1 1-2-3.1V10.2z' fill='%23121212'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/iconfont.css">
+    <style>
+        /* 合集页面特有样式 */
+        .collections-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 100px 0 60px;
+            text-align: center;
+            color: white;
+        }
+
+        .collections-hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .collections-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .collections-grid {
+            display: grid;
+            /* auto-fill：筛选只剩一张时仍保持原列宽，不会拉伸成整行 */
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .collection-card {
+            background: var(--background-light);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        .collection-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .collection-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        }
+
+        .collection-content {
+            padding: 2rem;
+        }
+
+        .collection-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .collection-icon {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        .collection-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .collection-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .collection-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .stat i {
+            margin-right: 0.5rem;
+        }
+
+        .collection-tracks {
+            margin-top: 1rem;
+        }
+
+        .track-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .track-item:last-child {
+            border-bottom: none;
+        }
+
+        .track-number {
+            width: 30px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .track-info {
+            flex: 1;
+        }
+
+        .track-title {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .track-artist {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .track-duration {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .play-track {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all var(--transition-fast);
+            margin-left: 1rem;
+        }
+
+        .track-item:hover .play-track {
+            opacity: 1;
+        }
+
+        .collection-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--secondary-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .collections-grid {
+                grid-template-columns: 1fr;
+                padding: 2rem 1rem;
+                gap: 1.5rem;
+            }
+
+            .collection-content {
+                padding: 1.5rem;
+            }
+
+            .collection-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .collection-icon {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+
+            .collection-stats {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .collection-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar" role="navigation" aria-label="主导航">
+        <div class="nav-container">
+            <a href="music.html" class="logo" aria-label="返回首页">🎵 音乐发现</a>
+            <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu">
+                <span class="hamburger"></span>
+                <span class="sr-only">菜单</span>
+            </button>
+            <ul class="nav-menu" id="nav-menu" role="menubar">
+                <li role="none"><a href="music.html" role="menuitem">首页</a></li>
+                <li role="none"><a href="music.html#discover" role="menuitem">发现</a></li>
+                <li role="none"><a href="music.html#genres" role="menuitem">流派</a></li>
+                <li role="none"><a href="collections.html" role="menuitem" aria-current="page">合集</a></li>
+            </ul>
+            <div class="search-container">
+                <input type="search" id="search-input" placeholder="搜索合集..." aria-label="搜索合集">
+                <button class="search-btn" aria-label="搜索">
+                    <i class="iconfont icon-search"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 合集页面内容 -->
+    <main class="main-content" role="main">
+        <!-- 英雄区域 -->
+        <section class="collections-hero" aria-labelledby="collections-heading">
+            <div class="hero-content">
+                <h1 id="collections-heading">音乐合集</h1>
+                <p>探索各个音乐领域的精选作品，发现不同风格的音乐魅力</p>
+            </div>
+        </section>
+
+        <!-- 合集网格 -->
+        <section class="collections-section" aria-labelledby="collections-grid-heading">
+            <div class="collections-grid" role="list" aria-label="音乐合集列表">
+                <!-- 流行音乐合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #ff6b6b, #ff8e8e)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">🎤</div>
+                            <h3 class="collection-title">流行金曲</h3>
+                        </div>
+                        <p class="collection-description">
+                            收录当下最热门的流行音乐作品，包含华语流行、欧美流行等各类风格，让你紧跟音乐潮流。
+                        </p>
+                        
+                        <div class="collection-tracks">
+                            <div class="track-item">
+                                <span class="track-number">1</span>
+                                <div class="track-info">
+                                    <div class="track-title">夜曲</div>
+                                    <div class="track-artist">周杰伦</div>
+                                </div>
+                                <span class="track-duration">4:00</span>
+                                <button class="play-track" aria-label="播放夜曲">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                            <div class="track-item">
+                                <span class="track-number">2</span>
+                                <div class="track-info">
+                                    <div class="track-title">稻香</div>
+                                    <div class="track-artist">周杰伦</div>
+                                </div>
+                                <span class="track-duration">3:40</span>
+                                <button class="play-track" aria-label="播放稻香">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>25首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 1.2万次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('pop')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 摇滚音乐合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #4ecdc4, #88d3ce)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">🎸</div>
+                            <h3 class="collection-title">摇滚力量</h3>
+                        </div>
+                        <p class="collection-description">
+                            经典摇滚作品合集，包含Beyond、枪花、皇后乐队等传奇乐队的代表作，感受摇滚的力量与激情。
+                        </p>
+                        
+                        <div class="collection-tracks">
+                            <div class="track-item">
+                                <span class="track-number">1</span>
+                                <div class="track-info">
+                                    <div class="track-title">海阔天空</div>
+                                    <div class="track-artist">Beyond</div>
+                                </div>
+                                <span class="track-duration">5:20</span>
+                                <button class="play-track" aria-label="播放海阔天空">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                            <div class="track-item">
+                                <span class="track-number">2</span>
+                                <div class="track-info">
+                                    <div class="track-title">光辉岁月</div>
+                                    <div class="track-artist">Beyond</div>
+                                </div>
+                                <span class="track-duration">5:00</span>
+                                <button class="play-track" aria-label="播放光辉岁月">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>18首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 8千次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('rock')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 电子音乐合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #ffd93d, #ffeaa7)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">🎹</div>
+                            <h3 class="collection-title">电子节奏</h3>
+                        </div>
+                        <p class="collection-description">
+                            现代电子音乐精选，包含EDM、House、Trance等多种电子音乐风格，带你进入电子音乐的奇幻世界。
+                        </p>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>30首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 2.5万次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('electronic')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 古典音乐合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #6bcf7f, #a3e4b0)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">🎻</div>
+                            <h3 class="collection-title">古典经典</h3>
+                        </div>
+                        <p class="collection-description">
+                            世界经典古典音乐作品，包含贝多芬、莫扎特、巴赫等音乐大师的传世之作，感受古典音乐的魅力。
+                        </p>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>22首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 6千次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('classical')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中国风合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #60a5fa, #93c5fd)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">🎎</div>
+                            <h3 class="collection-title">中国风韵</h3>
+                        </div>
+                        <p class="collection-description">
+                            融合中国传统元素的现代音乐作品，包含周杰伦的中国风系列，展现中华文化的独特魅力。
+                        </p>
+                        
+                        <div class="collection-tracks">
+                            <div class="track-item">
+                                <span class="track-number">1</span>
+                                <div class="track-info">
+                                    <div class="track-title">青花瓷</div>
+                                    <div class="track-artist">周杰伦</div>
+                                </div>
+                                <span class="track-duration">4:20</span>
+                                <button class="play-track" aria-label="播放青花瓷">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>15首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 1.8万次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('chinese')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 怀旧经典合集 -->
+                <div class="collection-card" role="listitem">
+                    <div class="collection-image" style="background: linear-gradient(45deg, #a78bfa, #c4b5fd)"></div>
+                    <div class="collection-content">
+                        <div class="collection-header">
+                            <div class="collection-icon">📻</div>
+                            <h3 class="collection-title">怀旧经典</h3>
+                        </div>
+                        <p class="collection-description">
+                            跨越时代的经典老歌合集，包含邓丽君、张国荣等传奇歌手的代表作，带你重温美好回忆。
+                        </p>
+                        
+                        <div class="collection-tracks">
+                            <div class="track-item">
+                                <span class="track-number">1</span>
+                                <div class="track-info">
+                                    <div class="track-title">月亮代表我的心</div>
+                                    <div class="track-artist">邓丽君</div>
+                                </div>
+                                <span class="track-duration">3:20</span>
+                                <button class="play-track" aria-label="播放月亮代表我的心">
+                                    <i class="iconfont icon-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="iconfont icon-play"></i>
+                                <span>20首歌曲</span>
+                            </div>
+                            <div class="stat">
+                                <span>▶ 9千次播放</span>
+                            </div>
+                        </div>
+                        
+                        <div class="collection-actions">
+                            <button class="btn-primary" onclick="playCollection('nostalgia')">播放全部</button>
+                            <button class="btn-secondary">收藏合集</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <p>&copy; 2024 音乐发现. 保留所有权利.</p>
+            <nav aria-label="页脚导航">
+                <ul>
+                    <li><a href="#privacy">隐私政策</a></li>
+                    <li><a href="#terms">服务条款</a></li>
+                    <li><a href="#contact">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- 加载脚本 -->
+    <script src="js/utils.js"></script>
+    <script>
+        // 合集页面功能
+        function playCollection(collectionType) {
+            // 模拟播放合集功能
+            const collections = {
+                pop: { name: '流行金曲', tracks: 25 },
+                rock: { name: '摇滚力量', tracks: 18 },
+                electronic: { name: '电子节奏', tracks: 30 },
+                classical: { name: '古典经典', tracks: 22 },
+                chinese: { name: '中国风韵', tracks: 15 },
+                nostalgia: { name: '怀旧经典', tracks: 20 }
+            };
+
+            const collection = collections[collectionType];
+            if (collection) {
+                alert(`开始播放 ${collection.name} 合集（${collection.tracks}首歌曲）`);
+                
+                // 在实际应用中，这里会调用音乐播放器播放整个合集
+                if (window.musicPlayer) {
+                    // musicPlayer.playCollection(collectionType);
+                }
+            }
+        }
+
+        // 单个曲目播放功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const playButtons = document.querySelectorAll('.play-track');
+            playButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const trackItem = this.closest('.track-item');
+                    const trackTitle = trackItem.querySelector('.track-title').textContent;
+                    const trackArtist = trackItem.querySelector('.track-artist').textContent;
+                    
+                    alert(`播放: ${trackTitle} - ${trackArtist}`);
+                    
+                    // 在实际应用中，这里会调用音乐播放器播放单个曲目
+                    if (window.musicPlayer) {
+                        // musicPlayer.playTrack(trackData);
+                    }
+                });
+            });
+
+            // 搜索功能
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                const debouncedSearch = utils.debounce((query) => {
+                    filterCollections(query);
+                }, 500);
+
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.trim();
+                    debouncedSearch(query);
+                });
+            }
+
+            // 导航菜单功能
+            const navToggle = document.querySelector('.nav-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', () => {
+                    const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+                    navToggle.setAttribute('aria-expanded', !isExpanded);
+                    navToggle.classList.toggle('active');
+                    navMenu.classList.toggle('active');
+                });
+            }
+        });
+
+        function filterCollections(query) {
+            const collectionCards = document.querySelectorAll('.collection-card');
+            const lowerQuery = query.toLowerCase();
+
+            collectionCards.forEach(card => {
+                const title = card.querySelector('.collection-title').textContent.toLowerCase();
+                const description = card.querySelector('.collection-description').textContent.toLowerCase();
+                
+                if (title.includes(lowerQuery) || description.includes(lowerQuery)) {
+                    card.style.display = 'block';
+                    card.style.animation = 'fadeIn 0.5s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 添加淡入动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            .collection-card {
+                animation: fadeIn 0.6s ease;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

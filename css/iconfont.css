@@ -1,0 +1,48 @@
+/* 图标字体样式 - 使用Unicode字符作为图标 */
+.iconfont {
+    font-family: "iconfont" !important;
+    font-size: 16px;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 使用Unicode字符作为图标 */
+.icon-search::before {
+    content: "🔍";
+}
+
+.icon-play::before {
+    content: "▶";
+}
+
+.icon-pause::before {
+    content: "⏸";
+}
+
+.icon-prev::before {
+    content: "⏮";
+}
+
+.icon-next::before {
+    content: "⏭";
+}
+
+.icon-volume::before {
+    content: "🔊";
+}
+
+.icon-volume-low::before {
+    content: "🔉";
+}
+
+.icon-volume-mute::before {
+    content: "🔇";
+}
+
+/* 响应式图标大小 */
+@media (max-width: 768px) {
+    .iconfont {
+        font-size: 14px;
+    }
+}

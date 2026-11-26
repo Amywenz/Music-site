@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="音乐发现 - 一个可以真正播放的音乐网站，支持歌单、排行榜、搜索、歌词与收藏">
+    <meta name="theme-color" content="#08090c">
+    <title>音乐发现</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2331c27c'/%3E%3Cpath d='M21 7v12.2a3.4 3.4 0 1 1-2-3.1V11l-7 1.6v7.6a3.4 3.4 0 1 1-2-3.1V10.2z' fill='%23090b0f'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="主导航"></aside>
+        <div class="main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page" id="page" role="main"></main>
+        </div>
+    </div>
+
+    <!-- 底部迷你播放器 -->
+    <div class="mini" id="mini" role="region" aria-label="播放器"></div>
+
+    <!-- 全屏播放页 -->
+    <div class="pv" id="player-view" role="dialog" aria-label="正在播放" aria-modal="true"></div>
+
+    <!-- 播放队列 -->
+    <div class="drawer" id="queue-drawer" aria-label="播放队列"></div>
+
+    <!-- 移动端标签栏 -->
+    <nav class="tabbar" aria-label="底部导航">
+        <a href="#/" data-nav="home" class="active">
+            <span class="ico">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"
+                        fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+            </span>发现
+        </a>
+        <a href="#/search" data-nav="search">
+            <span class="ico">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+            </span>搜索
+        </a>
+        <a href="#/library?tab=favorites" data-nav="favorites">
+            <span class="ico">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M12 20.2c-.4 0-.8-.15-1.1-.42C7.4 16.7 3.5 13.4 3.5 9.4A4.9 4.9 0 0 1 12 6.3a4.9 4.9 0 0 1 8.5 3.1c0 4-3.9 7.3-7.4 10.4-.3.27-.7.42-1.1.42z"
+                        fill="none" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+            </span>我的
+        </a>
+    </nav>
+
+    <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+    <script src="js/app/catalog.js"></script>
+    <script src="js/app/imported.js"></script>
+    <script src="js/app/data.js"></script>
+    <script src="js/app/store.js"></script>
+    <script src="js/app/player.js"></script>
+    <script src="js/app/ui.js"></script>
+    <script src="js/app/router.js"></script>
+    <script src="js/app/views/home.js"></script>
+    <script src="js/app/views/search.js"></script>
+    <script src="js/app/views/list.js"></script>
+    <script src="js/app/views/artist.js"></script>
+    <script src="js/app/views/library.js"></script>
+    <script src="js/app/views/credits.js"></script>
+    <script src="js/app/main.js"></script>
+</body>
+
+</html>
